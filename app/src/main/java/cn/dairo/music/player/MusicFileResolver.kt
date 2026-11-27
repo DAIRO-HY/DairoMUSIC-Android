@@ -64,7 +64,7 @@ object MusicFileResolver {
     fun displayFile(music: MusicModel): Pair<MusicFileModel?, String?> {
         val local = local(music, anyQuality = false)
         val file = local?.file ?: return Pair(music.settingFile, null)
-        return Pair(file, if (local.isDownloaded) "已下载" else "已缓存")
+        return Pair(file, if (local.isDownloaded) "已离线缓存" else "已缓存")
     }
 
     /** 音质最好的文件,按比特率比较,文件信息里没有的(歌曲信息过期了)按文件大小比较 */

@@ -357,7 +357,7 @@ private fun PlayingContent() {
     AppAlert(
         isPresented = showOfflineAlert,
         title = "当前处于离线模式，是否取消离线模式？",
-        message = "离线模式下只播放已经下载或缓存的歌曲，取消之后从下一首开始尝试在线播放",
+        message = "离线模式下只播放已经离线缓存或缓存的歌曲，取消之后从下一首开始尝试在线播放",
         onDismiss = { showOfflineAlert = false },
         buttons = listOf(
             AlertButton("取消离线模式", action = PlayerManager::exitOffline),

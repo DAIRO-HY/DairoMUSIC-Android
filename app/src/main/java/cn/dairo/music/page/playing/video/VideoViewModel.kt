@@ -579,14 +579,14 @@ class VideoViewModel : ObservableObject() {
         }, finish = { path, error ->
             this.downloadPercent = null
             if (path == null) {
-                Toast.show("下载失败:" + (error ?: ""))
+                Toast.show("离线缓存失败:" + (error ?: ""))
                 return@fetchSave
             }
             this.isDownloaded = true
             if (action != null) {
                 this.perform(action, path)
             } else {
-                Toast.show("下载完成")
+                Toast.show("离线缓存完成")
             }
         })
     }

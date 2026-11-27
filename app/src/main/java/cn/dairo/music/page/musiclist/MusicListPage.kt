@@ -151,8 +151,8 @@ fun MusicListPage(favoriteId: Long, name: String) {
     //下载音质选项读取了VIP状态,VIP状态变化时自动刷新VIP标记
     ActionSheet(
         isPresented = showDownloadPicker,
-        title = "选择下载的音质",
-        message = "歌曲没有选择的音质时下载最接近的音质",
+        title = "选择离线缓存的音质",
+        message = "歌曲没有选择的音质时离线缓存最接近的音质",
         onDismiss = { showDownloadPicker = false },
         buttons = MusicDownloadUtil.listQualities.map { quality ->
             AlertButton(quality.label) {
@@ -210,7 +210,7 @@ private fun Header(vm: MusicListViewModel, onDownloadClick: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(Icons.Default.Download, contentDescription = null, tint = Color.theme, modifier = Modifier.size(16.dp))
-                        Text("全部下载", style = MaterialTheme.typography.bodySmall, color = Color.theme, modifier = Modifier.padding(start = 2.dp))
+                        Text("全部离线缓存", style = MaterialTheme.typography.bodySmall, color = Color.theme, modifier = Modifier.padding(start = 2.dp))
                     }
                 }
             }

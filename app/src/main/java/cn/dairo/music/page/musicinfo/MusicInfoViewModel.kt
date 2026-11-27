@@ -118,7 +118,7 @@ class MusicInfoViewModel(music: MusicModel, favoriteId: Long?) : ObservableObjec
     /** 下载选择的音质 */
     fun onDownloadClick(quality: DownloadQuality) {
         MusicDownloadUtil.download(this.music, quality)
-        this.downloadedText = this.downloadedText ?: "下载中"
+        this.downloadedText = this.downloadedText ?: "离线缓存中"
 
         //添加下载任务之后刷新,可以删除正在下载的
         this.scope.launch {
@@ -133,7 +133,7 @@ class MusicInfoViewModel(music: MusicModel, favoriteId: Long?) : ObservableObjec
      */
     fun onDeleteDownloadClick(infos: List<CacheInfo>) {
         MusicDownloadUtil.delete(infos.map { it.id })
-        Toast.show("已删除下载")
+        Toast.show("已删除离线缓存")
         this.updateDownload()
     }
 
@@ -141,7 +141,7 @@ class MusicInfoViewModel(music: MusicModel, favoriteId: Long?) : ObservableObjec
     fun downloadLabel(info: CacheInfo): String {
         val file = FileSdkUtil.musicFileId(info.key)?.let { this.music.file(id = it) }
         val size = (info.size?.toLong() ?: file?.size)?.fileSize ?: ""
-        val state = if (info.state == DownloadState.FINISH) "" else "(下载中)"
+        val state = if (info.state == DownloadState.FINISH) "" else "(离线缓存中)"
         return MusicModel.qualityText(file?.bitRate) + "  " + size + state
     }
 

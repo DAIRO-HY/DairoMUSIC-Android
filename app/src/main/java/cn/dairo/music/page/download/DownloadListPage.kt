@@ -286,21 +286,21 @@ private fun subtitle(info: CacheInfo, name: DownloadName): String {
         DownloadState.FINISH -> listOf(detail, sizeText ?: "").filter { it.isNotEmpty() }.joinToString(" · ")
         DownloadState.DOWNLOADING -> {
             val downloaded = info.downloaded.toLong().fileSize
-            "下载中 $percent% · " + (sizeText?.let { "$downloaded/$it" } ?: downloaded)
+            "离线缓存中 $percent% · " + (sizeText?.let { "$downloaded/$it" } ?: downloaded)
         }
 
-        DownloadState.WAITING -> "等待下载"
+        DownloadState.WAITING -> "等待离线缓存"
         DownloadState.PAUSED -> "已暂停 $percent%"
-        DownloadState.ERROR -> "下载失败" + (info.error?.let { ":$it" } ?: "")
+        DownloadState.ERROR -> "离线缓存失败" + (info.error?.let { ":$it" } ?: "")
     }
 }
 
 /** 右边的按钮,下载完成时没有 */
 private fun stateIcon(info: CacheInfo): Pair<ImageVector, String>? {
     return when (info.state) {
-        DownloadState.DOWNLOADING, DownloadState.WAITING -> Pair(Icons.Outlined.PauseCircle, "暂停下载")
-        DownloadState.PAUSED -> Pair(Icons.Outlined.ArrowCircleDown, "继续下载")
-        DownloadState.ERROR -> Pair(Icons.Outlined.Replay, "重新下载")
+        DownloadState.DOWNLOADING, DownloadState.WAITING -> Pair(Icons.Outlined.PauseCircle, "暂停离线缓存")
+        DownloadState.PAUSED -> Pair(Icons.Outlined.ArrowCircleDown, "继续离线缓存")
+        DownloadState.ERROR -> Pair(Icons.Outlined.Replay, "重新离线缓存")
         DownloadState.FINISH -> null
     }
 }

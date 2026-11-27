@@ -111,17 +111,17 @@ fun VideoView(vm: VideoViewModel, modifier: Modifier = Modifier) {
     val vip = if (vm.isFileOutVipOnly) "(VIP)" else ""
     ActionSheet(
         isPresented = vm.showDownloadMenu,
-        title = if (vm.isDownloaded) "已下载" else "下载视频",
+        title = if (vm.isDownloaded) "已离线缓存" else "离线缓存视频",
         onDismiss = { vm.showDownloadMenu = false },
         buttons = buildList {
             if (!vm.isDownloaded) {
-                add(AlertButton("只下载") { vm.onDownloadAction(null) })
+                add(AlertButton("只离线缓存") { vm.onDownloadAction(null) })
             }
             if (vm.allowSaveAlbum) {
-                add(AlertButton((if (vm.isDownloaded) "保存到相册" else "下载并保存到相册") + vip) { vm.onDownloadAction(VideoFileAction.SAVE_ALBUM) })
+                add(AlertButton((if (vm.isDownloaded) "保存到相册" else "离线缓存并保存到相册") + vip) { vm.onDownloadAction(VideoFileAction.SAVE_ALBUM) })
             }
             if (vm.allowSendFile) {
-                add(AlertButton((if (vm.isDownloaded) "发送文件" else "下载并发送文件") + vip) { vm.onDownloadAction(VideoFileAction.SEND) })
+                add(AlertButton((if (vm.isDownloaded) "发送文件" else "离线缓存并发送文件") + vip) { vm.onDownloadAction(VideoFileAction.SEND) })
             }
             add(AlertButton("取消", ButtonRole.CANCEL))
         },
@@ -157,7 +157,7 @@ private fun Toolbar(vm: VideoViewModel) {
         } else {
             ToolbarButton(
                 if (vm.isDownloaded) Icons.Outlined.CheckCircle else Icons.Outlined.ArrowCircleDown,
-                if (vm.isDownloaded) "已下载" else "下载",
+                if (vm.isDownloaded) "已离线缓存" else "离线缓存",
                 enabled = vm.canDownload,
                 onClick = vm::onDownloadClick,
             )

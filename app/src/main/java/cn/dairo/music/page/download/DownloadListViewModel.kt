@@ -33,15 +33,15 @@ enum class DownloadType {
 
     /** 页面标题 */
     val title: String
-        get() = if (this == MUSIC) "已下载的歌曲" else "已下载的视频"
+        get() = if (this == MUSIC) "已离线缓存的歌曲" else "已离线缓存的视频"
 
     /** 没有下载时的提示 */
     val emptyText: String
-        get() = if (this == MUSIC) "没有下载的歌曲" else "没有下载的视频"
+        get() = if (this == MUSIC) "没有离线缓存的歌曲" else "没有离线缓存的视频"
 
     /** 全部删除的确认框标题 */
     val deleteAllTitle: String
-        get() = if (this == MUSIC) "确定删除全部已下载的歌曲吗？" else "确定删除全部已下载的视频吗？"
+        get() = if (this == MUSIC) "确定删除全部已离线缓存的歌曲吗？" else "确定删除全部已离线缓存的视频吗？"
 }
 
 class DownloadListViewModel(val type: DownloadType) : ObservableObject() {

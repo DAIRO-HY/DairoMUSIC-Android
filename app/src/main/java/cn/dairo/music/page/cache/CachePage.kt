@@ -68,11 +68,11 @@ fun CachePage() {
                 SettingToggle(title = "音乐边播边缓存", isOn = SettingStore.musicCache, onIsOnChange = { SettingStore.musicCache = it })
                 SettingToggle(title = "视频边播边缓存", isOn = SettingStore.videoCache, onIsOnChange = { SettingStore.videoCache = it })
             }
-            SettingGroup(footer = "下载的歌曲和视频永久保存,清理缓存时不会删除") {
-                SettingNavigationLink("已下载的歌曲", tip = vm.downloadMusicText, icon = icon(Icons.Default.Download, Color(0xFF34C759))) {
+            SettingGroup(footer = "离线缓存的歌曲和视频永久保存,清理缓存时不会删除") {
+                SettingNavigationLink("已离线缓存的歌曲", tip = vm.downloadMusicText, icon = icon(Icons.Default.Download, Color(0xFF34C759))) {
                     DownloadListPage(DownloadType.MUSIC)
                 }
-                SettingNavigationLink("已下载的视频", tip = vm.downloadVideoText, icon = icon(Icons.Default.Download, Color(0xFFFF9500))) {
+                SettingNavigationLink("已离线缓存的视频", tip = vm.downloadVideoText, icon = icon(Icons.Default.Download, Color(0xFFFF9500))) {
                     DownloadListPage(DownloadType.VIDEO)
                 }
             }
@@ -87,7 +87,7 @@ fun CachePage() {
                     clearGroup = FileSdkUtil.GROUP_IMAGE
                 }
             }
-            SettingGroup(footer = "超过保存期限没有播放的缓存会定期清理,超过上限时清理最久没有播放的缓存;下载的歌曲和视频不会被清理") {
+            SettingGroup(footer = "超过保存期限没有播放的缓存会定期清理,超过上限时清理最久没有播放的缓存;离线缓存的歌曲和视频不会被清理") {
                 SettingPicker(
                     "缓存保存期限", data = CacheViewModel.EXPIRE_DAYS_DATA, value = vm.expireDays, onValueChange = { vm.expireDays = it },
                     icon = icon(Icons.Default.Timer, Color(0xFFFF9500)), shouldChange = vm::onExpireDaysChange,

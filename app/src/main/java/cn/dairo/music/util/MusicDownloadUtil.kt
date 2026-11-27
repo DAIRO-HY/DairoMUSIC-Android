@@ -69,9 +69,9 @@ object MusicDownloadUtil {
     fun downloadedText(musicId: Long): String? {
         val list = downloads(musicId)
         if (list.any { it.state == DownloadState.FINISH }) {
-            return "已下载"
+            return "已离线缓存"
         }
-        return if (list.isEmpty()) null else "下载中"
+        return if (list.isEmpty()) null else "离线缓存中"
     }
 
     /** 一首歌的所有下载,包括还没有下载完成的 */
@@ -105,10 +105,10 @@ object MusicDownloadUtil {
         val file = music.file(bitRate = quality.bitRate)
         val source = file?.let { FileSource.music(music, it) }
         if (source == null) {
-            Toast.show("歌曲还在处理中,请稍后再下载")
+            Toast.show("歌曲还在处理中,请稍后再离线缓存")
             return
         }
-        Toast.show(if (FileSdkUtil.download(source)) "已加入下载列表" else "添加下载失败")
+        Toast.show(if (FileSdkUtil.download(source)) "已加入离线缓存列表" else "添加离线缓存失败")
     }
 
     /** 下载列表里的所有歌曲,每首歌选择不超过目标音质的最高音质文件,还没有入库或者还没有文件的歌曲跳过 */
@@ -128,11 +128,11 @@ object MusicDownloadUtil {
             }
         }
         if (count == 0) {
-            Toast.show("没有可以下载的歌曲")
+            Toast.show("没有可以离线缓存的歌曲")
         } else if (count < musicList.size) {
-            Toast.show("已加入下载列表${count}首,${musicList.size - count}首暂时不能下载")
+            Toast.show("已加入离线缓存列表${count}首,${musicList.size - count}首暂时不能离线缓存")
         } else {
-            Toast.show("已加入下载列表${count}首")
+            Toast.show("已加入离线缓存列表${count}首")
         }
     }
 

@@ -162,7 +162,7 @@ fun MusicInfoPage(music: MusicModel, favoriteId: Long?, dismiss: () -> Unit) {
                     }
                 }
                 SettingButton("分享", icon = icon(Icons.Default.Share, Color(0xFF007AFF)), onClick = vm::onShareClick)
-                SettingButton("下载", tip = vm.downloadedText, icon = icon(Icons.Default.Download, Color(0xFF34C759))) {
+                SettingButton("离线缓存", tip = vm.downloadedText, icon = icon(Icons.Default.Download, Color(0xFF34C759))) {
                     showDownloadPicker = true
                 }
 
@@ -178,7 +178,7 @@ fun MusicInfoPage(music: MusicModel, favoriteId: Long?, dismiss: () -> Unit) {
 
                 //已经下载的可以删除,不允许下载时也可以删除
                 if (vm.downloads.isNotEmpty()) {
-                    SettingButton("删除下载", icon = icon(Icons.Default.DeleteForever, Color(0xFFFF3B30))) {
+                    SettingButton("删除离线缓存", icon = icon(Icons.Default.DeleteForever, Color(0xFFFF3B30))) {
                         if (vm.downloads.size == 1) {
                             showDeleteDownloadAlert = true
                         } else {
@@ -224,7 +224,7 @@ fun MusicInfoPage(music: MusicModel, favoriteId: Long?, dismiss: () -> Unit) {
     )
     ActionSheet(
         isPresented = showDownloadPicker,
-        title = "选择下载的音质",
+        title = "选择离线缓存的音质",
         onDismiss = { showDownloadPicker = false },
         buttons = MusicDownloadUtil.qualities(current).map { quality ->
             AlertButton(quality.label) { vm.onDownloadClick(quality) }
@@ -232,7 +232,7 @@ fun MusicInfoPage(music: MusicModel, favoriteId: Long?, dismiss: () -> Unit) {
     )
     AppAlert(
         isPresented = showDeleteDownloadAlert,
-        title = "确定删除下载的歌曲吗？",
+        title = "确定删除离线缓存的歌曲吗？",
         message = vm.downloads.firstOrNull()?.let { vm.downloadLabel(it) },
         onDismiss = { showDeleteDownloadAlert = false },
         buttons = listOf(
@@ -242,7 +242,7 @@ fun MusicInfoPage(music: MusicModel, favoriteId: Long?, dismiss: () -> Unit) {
     )
     ActionSheet(
         isPresented = showDeleteDownloadPicker,
-        title = "删除下载",
+        title = "删除离线缓存",
         onDismiss = { showDeleteDownloadPicker = false },
         buttons = vm.downloads.map { info ->
             AlertButton(vm.downloadLabel(info), ButtonRole.DESTRUCTIVE) { vm.onDeleteDownloadClick(listOf(info)) }
