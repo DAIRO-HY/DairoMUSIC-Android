@@ -4,6 +4,8 @@ import cn.dairo.music.api.FavoriteApi
 import cn.dairo.music.api.model.FavoriteModel
 import cn.dairo.music.api.model.MusicModel
 import cn.dairo.music.constants.EventName
+import cn.dairo.music.extension.isLocal
+import cn.dairo.music.util.LocalSyncUtil
 import cn.dairo.music.util.NotificationCenter
 import cn.dairo.ui.util.LocalObjectUtil
 
@@ -54,10 +56,16 @@ object FavoriteStore {
     }
 
     /**
-     * 添加歌曲到歌单,采集平台的歌曲先加入曲库
+     * 添加歌曲到歌单,采集平台的歌曲先加入曲库,本地歌曲按设置询问是否同步到服务器
      * @param success 成功回调,参数是歌曲ID
      */
     fun addMusic(music: MusicModel, favoriteId: Long, success: (musicId: Long) -> Unit = {}) {
+        if (music.isLocal) {
+            LocalSyncUtil.add(listOf(music), favoriteId) {
+                success(music.id)
+            }
+            return
+        }
         MusicStore.ensureId(music) { musicId ->
             FavoriteApi.addMusic(favoriteId, musicId).send {
                 this.loadInBackground()
@@ -69,6 +77,12 @@ object FavoriteStore {
 
     /** 从歌单删除歌曲 */
     fun removeMusic(musicId: Long, favoriteId: Long, success: () -> Unit = {}) {
+        if (musicId < 0) {//本地歌曲
+            LocalMusicStore.removeFavorites { it.localId == musicId && it.favoriteId == favoriteId }
+            LocalSyncUtil.start()
+            success()
+            return
+        }
         FavoriteApi.removeMusic(favoriteId, musicId).send {
             this.loadInBackground()
             MusicStore.loadInBackground()

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Download
@@ -19,6 +20,7 @@ import androidx.compose.material.icons.filled.HeartBroken
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +46,7 @@ import cn.dairo.music.components.MusicImage
 import cn.dairo.music.components.OnPageAppear
 import cn.dairo.music.constants.EventName
 import cn.dairo.music.extension.artistText
+import cn.dairo.music.extension.isLocal
 import cn.dairo.music.extension.like
 import cn.dairo.music.extension.maxBitRate
 import cn.dairo.music.extension.nameText
@@ -53,6 +56,8 @@ import cn.dairo.music.extension.secondaryText
 import cn.dairo.music.extension.theme
 import cn.dairo.music.page.musiccomplaint.MusicComplaintPage
 import cn.dairo.music.page.musiccorrect.MusicCorrectPage
+import cn.dairo.music.store.LocalMusicStore
+import cn.dairo.music.store.SettingStore
 import cn.dairo.music.util.MusicDownloadUtil
 import cn.dairo.music.util.OnReceive
 import cn.dairo.music.util.ServerConfig
@@ -115,6 +120,12 @@ fun MusicInfoPage(music: MusicModel, favoriteId: Long?, dismiss: () -> Unit) {
     /** 显示拒绝的确认框 */
     var showRejectAlert by remember { mutableStateOf(false) }
 
+    /** 显示是否公开的选择 */
+    var showVisibilityPicker by remember { mutableStateOf(false) }
+
+    /** 显示从服务器删除的确认框 */
+    var showDeleteUploadAlert by remember { mutableStateOf(false) }
+
     OnReceive(EventName.MUSIC_CHANGE) {
         vm.updateLike()
     }
@@ -146,56 +157,83 @@ fun MusicInfoPage(music: MusicModel, favoriteId: Long?, dismiss: () -> Unit) {
                     }
                 }
             }
-            SettingGroup {
-                SettingButton(
-                    if (vm.isLike) "取消喜欢" else "喜欢",
-                    icon = icon(if (vm.isLike) Icons.Default.HeartBroken else Icons.Default.Favorite, Color.like),
-                    onClick = vm::onLikeClick,
-                )
-                SettingButton("收藏到歌单", icon = icon(Icons.Default.Add, Color.theme)) {
-                    showFavoritePicker = true
-                }
-                val favorite = vm.favorite
-                if (favorite != null) {
-                    SettingButton("从「${favorite.name}」删除", icon = icon(Icons.Default.Delete, Color(0xFFFF3B30))) {
-                        showRemoveAlert = true
+
+            //没有登录时(只播放本地音乐)没有歌单
+            if (SettingStore.isLogin) {
+                SettingGroup {
+                    SettingButton(
+                        if (vm.isLike) "取消喜欢" else "喜欢",
+                        icon = icon(if (vm.isLike) Icons.Default.HeartBroken else Icons.Default.Favorite, Color.like),
+                        onClick = vm::onLikeClick,
+                    )
+                    SettingButton("收藏到歌单", icon = icon(Icons.Default.Add, Color.theme)) {
+                        showFavoritePicker = true
+                    }
+                    val favorite = vm.favorite
+                    if (favorite != null) {
+                        SettingButton("从「${favorite.name}」删除", icon = icon(Icons.Default.Delete, Color(0xFFFF3B30))) {
+                            showRemoveAlert = true
+                        }
+                    }
+                    if (vm.canSync) {
+                        SettingButton("同步到服务器", tip = LocalMusicStore.stateText(current), icon = icon(Icons.Default.CloudUpload, Color(0xFF34C759)), onClick = vm::onSyncClick)
+                    }
+
+                    //别人打不开不公开的歌曲,不能分享
+                    if (!current.isLocal && current.isPublic != false && current.isUnavailable != true) {
+                        SettingButton("分享", icon = icon(Icons.Default.Share, Color(0xFF007AFF)), onClick = vm::onShareClick)
+                    }
+                    if (!current.isLocal && current.isUnavailable != true) {
+                        SettingButton("离线缓存", tip = vm.downloadedText, icon = icon(Icons.Default.Download, Color(0xFF34C759))) {
+                            showDownloadPicker = true
+                        }
+                    }
+
+                    //下载完成之后可以通过其他App发送歌曲文件,服务器不允许发送时不显示,非VIP点击时提示需要VIP
+                    if (ServerConfig.allowSendFile && vm.sendFile != null) {
+                        SettingButton(
+                            "发送歌曲文件",
+                            tip = if (ServerConfig.isVipLimited) "需要VIP" else "发送到其他App",
+                            icon = icon(Icons.AutoMirrored.Filled.Send, Color(0xFFFF9500)),
+                            onClick = vm::onSendFileClick,
+                        )
+                    }
+
+                    //已经下载的可以删除,不允许下载时也可以删除
+                    if (vm.downloads.isNotEmpty()) {
+                        SettingButton("删除离线缓存", icon = icon(Icons.Default.DeleteForever, Color(0xFFFF3B30))) {
+                            if (vm.downloads.size == 1) {
+                                showDeleteDownloadAlert = true
+                            } else {
+                                showDeleteDownloadPicker = true
+                            }
+                        }
                     }
                 }
-                SettingButton("分享", icon = icon(Icons.Default.Share, Color(0xFF007AFF)), onClick = vm::onShareClick)
-                SettingButton("离线缓存", tip = vm.downloadedText, icon = icon(Icons.Default.Download, Color(0xFF34C759))) {
-                    showDownloadPicker = true
-                }
-
-                //下载完成之后可以通过其他App发送歌曲文件,服务器不允许发送时不显示,非VIP点击时提示需要VIP
-                if (ServerConfig.allowSendFile && vm.sendFile != null) {
-                    SettingButton(
-                        "发送歌曲文件",
-                        tip = if (ServerConfig.isVipLimited) "需要VIP" else "发送到其他App",
-                        icon = icon(Icons.AutoMirrored.Filled.Send, Color(0xFFFF9500)),
-                        onClick = vm::onSendFileClick,
-                    )
-                }
-
-                //已经下载的可以删除,不允许下载时也可以删除
-                if (vm.downloads.isNotEmpty()) {
-                    SettingButton("删除离线缓存", icon = icon(Icons.Default.DeleteForever, Color(0xFFFF3B30))) {
-                        if (vm.downloads.size == 1) {
-                            showDeleteDownloadAlert = true
-                        } else {
-                            showDeleteDownloadPicker = true
-                        }
+            }
+            if (current.isMine == true) {
+                SettingGroup(footer = "改为仅自己可见之后,收藏了这首歌的其他人不能再播放") {
+                    SettingButton("谁可以听", tip = if (current.isPublic == false) "仅自己可见" else "公开", icon = icon(Icons.Default.Visibility, Color(0xFF5856D6))) {
+                        showVisibilityPicker = true
+                    }
+                    SettingButton("从服务器删除", icon = icon(Icons.Default.DeleteForever, Color(0xFFFF3B30))) {
+                        showDeleteUploadAlert = true
                     }
                 }
             }
             SettingGroup {
                 SettingText("歌手：" + current.artistText)
                 SettingText("专辑：" + (current.album ?: "未知专辑"))
-                SettingText("最高音质：" + MusicModel.qualityText(current.maxBitRate))
-                SettingText("当前音质：" + MusicModel.qualityText(vm.displayFile?.bitRate) + (vm.displayTag?.let { "($it)" } ?: ""))
-                SettingText("文件大小：" + (vm.displayFile?.size?.fileSize ?: "未知"))
+
+                //本地歌曲没有音质信息
+                if (!current.isLocal) {
+                    SettingText("最高音质：" + MusicModel.qualityText(current.maxBitRate))
+                    SettingText("当前音质：" + MusicModel.qualityText(vm.displayFile?.bitRate) + (vm.displayTag?.let { "($it)" } ?: ""))
+                    SettingText("文件大小：" + (vm.displayFile?.size?.fileSize ?: "未知"))
+                }
                 SettingText("时长：" + (current.duration?.timeFormat ?: "未知"))
             }
-            if (current.id != 0L) {
+            if (current.id > 0) {
                 SettingGroup {
 
                     //只有信任会员可以审核
@@ -271,6 +309,27 @@ fun MusicInfoPage(music: MusicModel, favoriteId: Long?, dismiss: () -> Unit) {
         onDismiss = { showRejectAlert = false },
         buttons = listOf(
             AlertButton("拒绝", ButtonRole.DESTRUCTIVE) { vm.onAuditClick(2) },
+            AlertButton("取消", ButtonRole.CANCEL),
+        ),
+    )
+    ActionSheet(
+        isPresented = showVisibilityPicker,
+        title = "谁可以听",
+        message = "公开之后服务器上的其他人也能搜索和播放,请确认你有权公开这首歌",
+        onDismiss = { showVisibilityPicker = false },
+        buttons = listOf(
+            AlertButton("仅自己可见") { vm.onVisibilityClick(false) },
+            AlertButton("公开") { vm.onVisibilityClick(true) },
+            AlertButton("取消", ButtonRole.CANCEL),
+        ),
+    )
+    AppAlert(
+        isPresented = showDeleteUploadAlert,
+        title = "确定从服务器删除这首歌吗？",
+        message = "所有人的歌单里都会移除这首歌,不能恢复",
+        onDismiss = { showDeleteUploadAlert = false },
+        buttons = listOf(
+            AlertButton("删除", ButtonRole.DESTRUCTIVE) { vm.onDeleteUploadClick(dismiss) },
             AlertButton("取消", ButtonRole.CANCEL),
         ),
     )

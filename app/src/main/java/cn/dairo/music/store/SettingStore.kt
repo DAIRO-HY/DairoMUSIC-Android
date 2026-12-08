@@ -19,6 +19,8 @@ import cn.dairo.music.page.login.ServerPage
 import cn.dairo.music.page.playing.wave.PlayingWaveStyle
 import cn.dairo.music.player.PlayerManager
 import cn.dairo.music.util.KeychainUtil
+import cn.dairo.music.util.LocalSyncMode
+import cn.dairo.music.util.LocalSyncUtil
 import cn.dairo.music.util.PlayCountUtil
 import cn.dairo.music.util.ServerConfig
 import cn.dairo.ui.DairoUI
@@ -311,6 +313,10 @@ object SettingStore {
         FavoriteStore.clearMemory()
         MusicStore.clearMemory()
         PlayerManager.restore()
+        DiscoverStore.restore()
+
+        //继续上传新账号没有上传完的本地歌曲
+        LocalSyncUtil.start()
 
         //提交新账号上次没有提交成功的播放记录
         PlayCountUtil.submit()
@@ -349,6 +355,9 @@ object SettingStore {
 
     /** 播放页左右滑动的引导是否已经显示过 */
     var playingGuideShown: Boolean by BooleanPreference("PLAYING_GUIDE_SHOWN", false)
+
+    /** 本地歌曲添加到歌单时的同步方式,值是LocalSyncMode,默认每次询问,页面读取时自动刷新 */
+    var localSyncMode: Int by IntPreference("LOCAL_SYNC_MODE", LocalSyncMode.ASK.value)
 
     /** 音乐是否边播边缓存,默认开启;关闭时没有缓存的歌曲直接在线播放 */
     var musicCache: Boolean by BooleanPreference("MUSIC_CACHE", true)

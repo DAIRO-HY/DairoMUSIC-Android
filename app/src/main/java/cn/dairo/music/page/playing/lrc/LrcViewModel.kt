@@ -47,7 +47,7 @@ class LrcViewModel : ObservableObject() {
         this.musicId = music?.id
         this.request?.cancel()
         this.lines = emptyList()
-        if (music == null || music.id == 0L) {
+        if (music == null || music.id <= 0) {
             this.tip = "暂无歌词"
             return
         }

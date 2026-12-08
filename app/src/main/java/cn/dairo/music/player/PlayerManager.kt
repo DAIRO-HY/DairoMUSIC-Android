@@ -1,6 +1,7 @@
 package cn.dairo.music.player
 
 import android.content.Context
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -26,10 +27,12 @@ import cn.dairo.music.api.model.MusicModel
 import cn.dairo.music.constants.FavoriteId
 import cn.dairo.music.extension.artistText
 import cn.dairo.music.extension.hasFile
+import cn.dairo.music.extension.isLocal
 import cn.dairo.music.extension.isSameMusic
 import cn.dairo.music.extension.listId
 import cn.dairo.music.extension.nameText
 import cn.dairo.music.extension.settingFile
+import cn.dairo.music.store.LocalMusicStore
 import cn.dairo.music.store.MusicStore
 import cn.dairo.music.store.SettingStore
 import cn.dairo.music.util.FileSdkUtil
@@ -307,7 +310,7 @@ object PlayerManager {
     /** 下一首有视频的歌曲序号,随机播放时随机选一首,其他按列表顺序往后找,没有其他有视频的歌曲时返回null */
     val nextVideoIndex: Int?
         get() {
-            val indices = this.playList.indices.filter { it != this.index && this.playList[it].videoState == 2 }
+            val indices = this.playList.indices.filter { it != this.index && this.playList[it].videoState == 2 && !MusicStore.isUnavailable(this.playList[it]) }
             if (indices.isEmpty()) {
                 return null
             }
@@ -320,7 +323,7 @@ object PlayerManager {
     /** 上一首有视频的歌曲序号,随机播放时随机选一首,其他按列表顺序往前找,没有其他有视频的歌曲时返回null */
     val previousVideoIndex: Int?
         get() {
-            val indices = this.playList.indices.filter { it != this.index && this.playList[it].videoState == 2 }
+            val indices = this.playList.indices.filter { it != this.index && this.playList[it].videoState == 2 && !MusicStore.isUnavailable(this.playList[it]) }
             if (indices.isEmpty()) {
                 return null
             }
@@ -433,10 +436,20 @@ object PlayerManager {
         this.progress.currentTime = startTime
         this.progress.duration = (music.duration ?: 0) / 1000.0
 
+        //上传人改成不公开的歌曲,即使有缓存也不能播放
+        if (MusicStore.isUnavailable(music)) {
+            this.onError("作者未公开该歌曲", direction)
+            return
+        }
+
         //本地有合适的文件(已经下载的、设置的音质已经缓存的)直接播放,不需要联网,不检查网络
         val local = MusicFileResolver.local(music, anyQuality = false)
         if (local != null) {
             this.startPlay(music, local.url, startTime, isOnline = false)
+            return
+        }
+        if (music.isLocal) {
+            this.onError("本地文件不存在", direction)
             return
         }
         this.checkOffline()
@@ -506,7 +519,11 @@ object PlayerManager {
         }
         val (musicIds, collectKeys) = FileSdkUtil.localMusicKeys()
         val isPlayable = { music: MusicModel ->
-            if (music.id != 0L) {
+            if (MusicStore.isUnavailable(music)) {
+                false
+            } else if (music.isLocal) {
+                LocalMusicStore.file(music) != null
+            } else if (music.id != 0L) {
                 musicIds.contains(music.id)
             } else {
                 FileSource.collectMusic(music)?.let { collectKeys.contains(it.options.cacheKey ?: "") } ?: false
@@ -583,9 +600,15 @@ object PlayerManager {
             .setTitle(music.nameText)
             .setArtist(music.artistText)
             .setAlbumTitle(music.album)
-            .setArtworkUri(music.logo?.let { FileSdkUtil.localUrl(FileSource.image(it)) }?.toUri())
+            .setArtworkUri(music.logo?.let { artworkUri(it) })
             .build()
         return MediaItem.Builder().setUri(url).setMediaId(music.listId).setMediaMetadata(metadata).build()
+    }
+
+    /** 通知栏、锁屏显示的封面地址,本地歌曲的封面直接读文件 */
+    private fun artworkUri(logo: String): Uri? {
+        LocalMusicStore.logoFile(logo)?.let { return it.toUri() }
+        return FileSdkUtil.localUrl(FileSource.image(logo))?.toUri()
     }
 
     /** 定时刷新播放进度 */
@@ -677,6 +700,10 @@ object PlayerManager {
                 return@send
             }
             this.isLoading = false
+            if (detail.isUnavailable == true) {
+                this.onError("作者未公开该歌曲")
+                return@send
+            }
             if (!detail.hasFile) {
                 this.onError("歌曲还在处理中,请稍后再试")
                 return@send
@@ -727,17 +754,25 @@ object PlayerManager {
         }
     }
 
-    /** 播放失败时自动播放下一曲,整个列表都失败时停止 */
-    private fun onError(msg: String) {
+    /**
+     * 播放失败时自动播放下一曲,整个列表都失败时停止
+     * @param direction 点了上一曲时为-1,往前找能播放的歌曲
+     */
+    private fun onError(msg: String, direction: Int = 1) {
         this.releasePlayer()
         this.errorCount += 1
         if (this.errorCount >= this.playList.size) {
             Toast.show(msg)
             return
         }
-        Toast.show("$msg,自动播放下一曲")
-        this.index = this.nextIndex
-        this.load(0.0)
+        if (direction < 0) {
+            Toast.show(msg)
+            this.index = (this.index - 1 + this.playList.size) % this.playList.size
+        } else {
+            Toast.show("$msg,自动播放下一曲")
+            this.index = this.nextIndex
+        }
+        this.load(0.0, direction)
     }
 
     /** 释放当前歌曲 */

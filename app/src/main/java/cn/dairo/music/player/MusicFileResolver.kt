@@ -5,7 +5,9 @@ import cn.dairo.file.sdk.CacheMode
 import cn.dairo.music.api.model.MusicFileModel
 import cn.dairo.music.api.model.MusicModel
 import cn.dairo.music.extension.file
+import cn.dairo.music.extension.isLocal
 import cn.dairo.music.extension.settingFile
+import cn.dairo.music.store.LocalMusicStore
 import cn.dairo.music.util.FileSdkUtil
 import cn.dairo.music.util.FileSource
 import java.io.File
@@ -39,6 +41,9 @@ object MusicFileResolver {
      * @param anyQuality 设置的音质没有缓存时,是否使用已经缓存的其他音质(离线时)
      */
     fun local(music: MusicModel, anyQuality: Boolean): LocalMusicFile? {
+        if (music.isLocal) {
+            return LocalMusicStore.file(music)?.let { LocalMusicFile(it.toURI().toString(), null, true) }
+        }
         if (music.id == 0L) {
             return collectCached(music)
         }

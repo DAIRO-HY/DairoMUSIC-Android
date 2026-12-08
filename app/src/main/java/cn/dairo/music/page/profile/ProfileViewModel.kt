@@ -10,6 +10,7 @@ import cn.dairo.music.extension.toUploadJpeg
 import cn.dairo.music.page.login.ServerPage
 import cn.dairo.music.store.SettingStore
 import cn.dairo.music.util.ObservableObject
+import cn.dairo.music.util.ServerConfig
 import cn.dairo.ui.root.Toast
 
 class ProfileViewModel : ObservableObject() {
@@ -22,6 +23,13 @@ class ProfileViewModel : ObservableObject() {
 
     /** 注销账号时验证的密码 */
     var unregisterPwd by mutableStateOf("")
+
+    /** 注销账号的说明,VIP功能没有生效时不提VIP */
+    val unregisterMessage: String
+        get() {
+            val vip = if (ServerConfig.isVipEnable) "、VIP" else ""
+            return "你的歌单、仅自己可见的歌曲${vip}都会失去,不能恢复。已经公开的歌曲会保留在服务器上,不想保留的请先删除"
+        }
 
     /** 保存昵称点击事件 */
     fun onSaveNickClick() {
@@ -50,7 +58,7 @@ class ProfileViewModel : ObservableObject() {
 
     /** 注销账号点击事件 */
     fun onUnregisterClick() {
-        UserApi.unregister(this.unregisterPwd).send {
+        UserApi.unregister(if (this.user?.isTemp == true) null else this.unregisterPwd).send {
             Toast.show("账号已注销")
             val account = SettingStore.currentAccount
             SettingStore.logout()

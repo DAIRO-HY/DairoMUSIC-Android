@@ -22,6 +22,7 @@ import cn.dairo.music.api.model.VideoFileModel
 import cn.dairo.music.extension.artistText
 import cn.dairo.music.extension.nameText
 import cn.dairo.music.extension.qualityText
+import cn.dairo.music.store.LocalMusicStore
 import cn.dairo.music.store.SettingStore
 import cn.dairo.ui.DairoUI
 import kotlinx.coroutines.Dispatchers
@@ -104,6 +105,12 @@ object FileSdkUtil {
      * @param url 图片的下载地址
      */
     suspend fun imageData(url: String): ByteArray? {
+        val logoFile = LocalMusicStore.logoFile(url)
+        if (logoFile != null) {//本地歌曲的封面
+            return withContext(Dispatchers.IO) {
+                runCatching { logoFile.readBytes() }.getOrNull()
+            }
+        }
         repeat(2) {
             imageDataOnce(url)?.let { return it }
             coroutineContext.ensureActive()

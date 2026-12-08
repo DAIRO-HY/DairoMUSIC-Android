@@ -30,9 +30,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import cn.dairo.music.extension.primaryText
-import cn.dairo.music.page.discover.DiscoverPage
+import cn.dairo.music.page.discover.HomePage
 import cn.dairo.music.page.favorite.FavoritePage
 import cn.dairo.music.page.mine.MinePage
+import cn.dairo.music.store.DiscoverStore
 
 /**
  * tab页面标记
@@ -66,8 +67,11 @@ fun HomeTabView(pageTag: TabPage, modifier: Modifier = Modifier) {
                     .padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TabButton("发现", Icons.Default.Explore, pageTag == TabPage.DISCOVER_PAGE) {
-                    relaunch { DiscoverPage() }
+                //发现页没有内容时不显示
+                if (DiscoverStore.isVisible) {
+                    TabButton("发现", Icons.Default.Explore, pageTag == TabPage.DISCOVER_PAGE) {
+                        relaunch { HomePage() }
+                    }
                 }
                 TabButton("音乐", Icons.AutoMirrored.Filled.QueueMusic, pageTag == TabPage.FAVORITE_PAGE) {
                     relaunch { FavoritePage() }

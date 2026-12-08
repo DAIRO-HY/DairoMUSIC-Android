@@ -13,10 +13,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.media3.common.util.UnstableApi
-import cn.dairo.music.page.discover.DiscoverPage
+import cn.dairo.music.page.discover.HomePage
+import cn.dairo.music.page.localmusic.LocalSyncSheet
 import cn.dairo.music.page.login.ServerPage
 import cn.dairo.music.page.playing.PlayingPage
 import cn.dairo.music.store.SettingStore
+import cn.dairo.music.util.LocalSyncUtil
 import cn.dairo.ui.root.RootView
 
 /**
@@ -28,7 +30,7 @@ object AppRoot {
     /** 当前的根页面 */
     internal var page by mutableStateOf<@Composable () -> Unit>({
         if (SettingStore.isLogin) {
-            DiscoverPage()
+            HomePage()
         } else {
             ServerPage()
         }
@@ -58,6 +60,7 @@ object AppRoot {
             this.page = page
             this.pageKey += 1
             this.isPlayingShowing = false
+            LocalSyncUtil.cancel()
         }
         if (Looper.myLooper() == Looper.getMainLooper()) block() else handler.post(block)
     }
@@ -87,5 +90,8 @@ fun AppRootView() {
         ) {
             PlayingPage()
         }
+
+        //询问本地歌曲是否同步到服务器
+        LocalSyncSheet()
     }
 }

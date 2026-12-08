@@ -12,12 +12,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -57,7 +60,9 @@ import cn.dairo.music.extension.primaryText
 import cn.dairo.music.extension.secondaryGroupedBackground
 import cn.dairo.music.extension.secondaryText
 import cn.dairo.music.extension.theme
+import cn.dairo.music.page.localmusic.LocalMusicPage
 import cn.dairo.music.page.musiclist.MusicListPage
+import cn.dairo.music.page.search.SearchPage
 import cn.dairo.music.util.rememberStateObject
 import cn.dairo.ui.setting.LocalSettingNavigator
 import cn.dairo.ui.setting.SettingNavigator
@@ -100,15 +105,30 @@ fun FavoritePage() {
                 modifier = Modifier.weight(1f).fillMaxWidth().statusBarsPadding(),
             ) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
-                    Text(
-                        "音乐",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.primaryText,
-                        modifier = Modifier.padding(horizontal = CARD_MARGIN + ROW_PADDING).padding(top = 8.dp, bottom = 12.dp),
-                    )
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = CARD_MARGIN + ROW_PADDING, end = CARD_MARGIN).padding(top = 8.dp, bottom = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "音乐",
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.primaryText,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Icon(
+                            Icons.Default.Search,
+                            contentDescription = "搜索",
+                            tint = settingColors.accent,
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .clickable { navigator?.push { SearchPage() } }
+                                .padding(8.dp)
+                                .size(24.dp),
+                        )
+                    }
 
-                    //我喜欢、最近播放
+                    //我喜欢、最近播放、本地音乐
                     Card {
                         vm.likeFavorite?.let { like ->
                             FavoriteRow(onClick = { navigator?.push { MusicListPage(like.id, like.name) } }) {
@@ -118,6 +138,10 @@ fun FavoritePage() {
                         }
                         FavoriteRow(onClick = { navigator?.push { MusicListPage(FavoriteId.RECENT, "最近播放") } }) {
                             FavoriteItemView(logo = null, icon = Icons.Default.Schedule, iconColor = Color.theme, name = "最近播放", musicCount = vm.recentCount)
+                        }
+                        CardDivider()
+                        FavoriteRow(onClick = { navigator?.push { LocalMusicPage() } }) {
+                            FavoriteItemView(logo = null, icon = Icons.Default.Folder, iconColor = Color.theme, name = "本地音乐", musicCount = vm.localCount)
                         }
                     }
 
@@ -179,13 +203,16 @@ fun FavoritePage() {
             AlertButton("取消", ButtonRole.CANCEL),
         ),
     )
+
+    //点击按钮时弹框先关闭(变量变成null)再执行操作,要先保存下来
+    val deletingFavorite = deleteFavorite
     AppAlert(
         isPresented = deleteFavorite != null,
         title = "确定删除歌单「${deleteFavorite?.name ?: ""}」吗？",
         onDismiss = { deleteFavorite = null },
         buttons = listOf(
             AlertButton("删除", ButtonRole.DESTRUCTIVE) {
-                deleteFavorite?.let { vm.onDeleteClick(it) }
+                deletingFavorite?.let { vm.onDeleteClick(it) }
             },
             AlertButton("取消", ButtonRole.CANCEL),
         ),

@@ -31,6 +31,9 @@ object ApiConst {
     const val MUSIC_COLLECT = "/api/music/collect"
     const val MUSIC_CORRECT = "/api/music/correct"
     const val MUSIC_AUDIT = "/api/music/audit"
+    const val MUSIC_UPLOAD = "/api/music/upload"
+    const val MUSIC_UPLOAD_VISIBILITY = "/api/music/upload/visibility"
+    const val MUSIC_UPLOAD_DELETE = "/api/music/upload/delete"
     const val MUSIC_COMPLAINT = "/api/music/complaint"
     const val MUSIC_COMPLAINT_SAMPLES = "/api/music/complaint_samples"
 

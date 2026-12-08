@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Brush
+import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.GraphicEq
@@ -68,6 +69,7 @@ import cn.dairo.music.page.profile.ProfilePage
 import cn.dairo.music.page.vip.VipRedeemPage
 import cn.dairo.music.player.SleepTimer
 import cn.dairo.music.store.SettingStore
+import cn.dairo.music.util.LocalSyncMode
 import cn.dairo.music.util.ServerConfig
 import cn.dairo.music.util.rememberStateObject
 import cn.dairo.ui.setting.LocalSettingNavigator
@@ -208,6 +210,13 @@ fun MinePage() {
                         ) {
                             PlayingWaveSettingPage()
                         }
+                        SettingPicker(
+                            "本地歌曲加入歌单时",
+                            data = LocalSyncMode.entries.map { SettingPickerData(it.label, it.value) },
+                            value = SettingStore.localSyncMode,
+                            onValueChange = { SettingStore.localSyncMode = it },
+                            icon = icon(Icons.Default.CloudUpload, Color(0xFF34C759)),
+                        )
                         SettingNavigationLink("缓存管理", tip = "歌曲、视频和图片缓存", icon = icon(Icons.Default.Storage, Color(0xFF5856D6))) {
                             CachePage()
                         }

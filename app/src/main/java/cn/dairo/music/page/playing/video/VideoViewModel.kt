@@ -26,10 +26,12 @@ import cn.dairo.music.api.http.ApiHttpBase
 import cn.dairo.music.api.model.MusicModel
 import cn.dairo.music.api.model.VideoModel
 import cn.dairo.music.extension.artistText
+import cn.dairo.music.extension.isLocal
 import cn.dairo.music.extension.isSameMusic
 import cn.dairo.music.extension.nameText
 import cn.dairo.music.player.PlayerManager
 import cn.dairo.music.player.PlayerOrderType
+import cn.dairo.music.store.MusicStore
 import cn.dairo.music.store.SettingStore
 import cn.dairo.music.util.AppActivity
 import cn.dairo.music.util.FileSdkUtil
@@ -302,6 +304,10 @@ class VideoViewModel : ObservableObject() {
         val music = this.music
         if (music == null) {
             this.tip = "没有正在播放的歌曲"
+            return
+        }
+        if (music.isLocal || MusicStore.isUnavailable(music)) {
+            this.tip = if (music.isLocal) "该歌曲没有视频" else "作者未公开该歌曲"
             return
         }
         if (music.id == 0L) {

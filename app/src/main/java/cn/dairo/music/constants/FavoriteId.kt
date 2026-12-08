@@ -13,4 +13,7 @@ object FavoriteId {
 
     /** 来自最近播放 */
     const val RECENT: Long = -2
+
+    /** 来自本地音乐 */
+    const val LOCAL: Long = -3
 }

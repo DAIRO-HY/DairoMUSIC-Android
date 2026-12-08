@@ -7,10 +7,14 @@ import androidx.compose.runtime.setValue
 import cn.dairo.music.api.FavoriteApi
 import cn.dairo.music.api.model.FavoriteModel
 import cn.dairo.music.constants.EventName
+import cn.dairo.music.store.DiscoverStore
 import cn.dairo.music.store.FavoriteStore
+import cn.dairo.music.store.LocalMusicStore
 import cn.dairo.music.store.MusicStore
+import cn.dairo.music.util.LocalSyncUtil
 import cn.dairo.music.util.NotificationCenter
 import cn.dairo.music.util.ObservableObject
+import cn.dairo.music.util.ServerConfig
 import cn.dairo.ui.root.Toast
 
 class FavoriteViewModel : ObservableObject() {
@@ -24,6 +28,9 @@ class FavoriteViewModel : ObservableObject() {
     /** 最近播放的歌曲数 */
     var recentCount by mutableIntStateOf(0)
 
+    /** 本地音乐的歌曲数 */
+    var localCount by mutableIntStateOf(0)
+
     /** 新建歌单的名字 */
     var createName by mutableStateOf("")
 
@@ -35,6 +42,9 @@ class FavoriteViewModel : ObservableObject() {
             this.isRefreshing = false
             this.loadData()
         }
+        NotificationCenter.observe(this.scope, EventName.MUSIC_CHANGE) {
+            this.loadData()
+        }
         NotificationCenter.observe(this.scope, EventName.RECENT_CHANGE) {
             this.recentCount = MusicStore.recentMusic.size
         }
@@ -43,11 +53,19 @@ class FavoriteViewModel : ObservableObject() {
 
         //先显示本地缓存,再从服务器更新
         FavoriteStore.loadInBackground()
+        MusicStore.loadInBackground()
+
+        //发现页隐藏时不会打开,在这里刷新服务器配置和发现页的内容
+        ServerConfig.load()
+        DiscoverStore.load()
     }
 
     /** 加载本地的歌单 */
     private fun loadData() {
-        val list = FavoriteStore.list
+        this.localCount = LocalMusicStore.list.size
+
+        //加上只在本机的歌曲
+        val list = FavoriteStore.list.map { it.copy(musicCount = it.musicCount + LocalMusicStore.musics(it.id).size) }
         this.likeFavorite = list.firstOrNull { it.isLike }
         this.userFavorites = list.filter { !it.isLike }
     }
@@ -57,6 +75,7 @@ class FavoriteViewModel : ObservableObject() {
         this.isRefreshing = true
         FavoriteStore.loadInBackground()
         MusicStore.loadInBackground()
+        DiscoverStore.load()
     }
 
     /** 新建歌单 */
@@ -76,6 +95,8 @@ class FavoriteViewModel : ObservableObject() {
     fun onDeleteClick(favorite: FavoriteModel) {
         FavoriteApi.delete(favorite.id).send {
             Toast.show("删除成功")
+            LocalMusicStore.removeFavorites { it.favoriteId == favorite.id }
+            LocalSyncUtil.start()
             FavoriteStore.loadInBackground()
             MusicStore.loadInBackground()
         }

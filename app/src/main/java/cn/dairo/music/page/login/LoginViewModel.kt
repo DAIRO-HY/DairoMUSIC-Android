@@ -6,7 +6,7 @@ import androidx.compose.runtime.setValue
 import cn.dairo.music.api.CommonApi
 import cn.dairo.music.api.UserApi
 import cn.dairo.music.components.relaunch
-import cn.dairo.music.page.discover.DiscoverPage
+import cn.dairo.music.page.discover.HomePage
 import cn.dairo.music.store.SettingStore
 import cn.dairo.music.util.ObservableObject
 import cn.dairo.ui.root.Toast
@@ -79,7 +79,7 @@ class LoginViewModel(domain: String = "", account: String = "", val editAccountI
         SettingStore.login(this.domain, this.editAccountIndex, request = {
             UserApi.login(account, pwd)
         }, success = {
-            relaunch { DiscoverPage() }
+            relaunch { HomePage() }
         })
     }
 
@@ -88,7 +88,7 @@ class LoginViewModel(domain: String = "", account: String = "", val editAccountI
         SettingStore.login(this.domain, this.editAccountIndex, request = {
             UserApi.tempLogin()
         }, success = {
-            relaunch { DiscoverPage() }
+            relaunch { HomePage() }
         })
     }
 }

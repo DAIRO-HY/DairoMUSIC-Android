@@ -8,6 +8,7 @@ import androidx.media3.common.util.UnstableApi
 import cn.dairo.music.player.PlayerManager
 import cn.dairo.music.store.SettingStore
 import cn.dairo.music.util.FileSdkUtil
+import cn.dairo.music.util.LocalSyncUtil
 import cn.dairo.music.util.NetworkMonitor
 import cn.dairo.music.util.PlayCountUtil
 import cn.dairo.music.util.ServerConfig
@@ -33,6 +34,9 @@ class DairoMUSICApp : Application() {
 
         //提交上次没有提交成功的播放记录,网络恢复时再提交
         PlayCountUtil.start()
+
+        //继续上传没有上传完的本地歌曲
+        LocalSyncUtil.start()
 
         //App前后台状态
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {

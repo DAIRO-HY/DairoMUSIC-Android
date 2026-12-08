@@ -30,6 +30,9 @@ object MusicStore {
     /** "我喜欢"歌单里的歌曲ID */
     private var mLikeMusicIds: Set<Long>? = null
 
+    /** 我的歌单里的歌曲是否被上传人改成了不公开,key是歌曲ID */
+    private var mUnavailables: Map<Long, Boolean>? = null
+
     /** 我所有歌单里的歌曲,同一首歌在多个歌单里时有多条,用favoriteId区分 */
     var userMusic: List<MusicModel>
         get() {
@@ -41,17 +44,44 @@ object MusicStore {
         set(value) {
             mUserMusic = value
             mLikeMusicIds = null
+            mUnavailables = null
             SettingStore.accountObjectName(KEY_FAVORITE_MUSIC)?.let { LocalObjectUtil.write(value, it) }
             NotificationCenter.post(EventName.MUSIC_CHANGE)
         }
 
     /** 获取我的歌单里的歌曲 */
     fun musics(favoriteId: Long): List<MusicModel> {
-        return this.userMusic.filter { it.favoriteId == favoriteId }
+        return LocalMusicStore.musics(favoriteId) + this.userMusic.filter { it.favoriteId == favoriteId }
+    }
+
+    /** 是否自己上传的、是否公开等状态换成我的歌单里最新的,播放列表里的信息可能是以前的 */
+    fun withLatestState(music: MusicModel): MusicModel {
+        if (music.id <= 0) {
+            return music
+        }
+        val latest = this.userMusic.firstOrNull { it.id == music.id } ?: return music
+        return music.copy(isMine = latest.isMine, isPublic = latest.isPublic, isUnavailable = latest.isUnavailable)
+    }
+
+    /** 歌曲是否被上传人改成了不公开;播放列表里的信息可能是以前的,以我的歌单里的为准 */
+    fun isUnavailable(music: MusicModel): Boolean {
+        if (music.id <= 0) {
+            return false
+        }
+        var map = mUnavailables
+        if (map == null) {
+            map = this.userMusic.associate { it.id to (it.isUnavailable == true) }
+            mUnavailables = map
+        }
+        return map[music.id] ?: (music.isUnavailable == true)
     }
 
     /** 判断是否"我喜欢"的歌曲 */
     fun isLike(musicId: Long): Boolean {
+        if (musicId < 0) {//本地歌曲
+            val likeId = FavoriteStore.likeFavorite?.id ?: return false
+            return LocalMusicStore.favorite(musicId, likeId) != null
+        }
         var ids = mLikeMusicIds
         if (ids == null) {
             val likeId = FavoriteStore.likeFavorite?.id
@@ -72,6 +102,7 @@ object MusicStore {
     fun clearMemory() {
         mUserMusic = null
         mLikeMusicIds = null
+        mUnavailables = null
     }
 
     /**
@@ -79,6 +110,10 @@ object MusicStore {
      * @param onAdded 添加到"我喜欢"成功之后回调歌曲ID,采集平台的歌曲加入曲库之后才有ID
      */
     fun toggleLike(music: MusicModel, onAdded: (musicId: Long) -> Unit = {}) {
+        if (!SettingStore.isLogin) {//没有登录时只能播放本地音乐
+            Toast.show("请先登录")
+            return
+        }
         val like = FavoriteStore.likeFavorite
         if (like == null) {
             FavoriteStore.loadInBackground()

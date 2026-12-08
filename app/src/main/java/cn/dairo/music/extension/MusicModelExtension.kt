@@ -5,6 +5,10 @@ import cn.dairo.music.api.model.MusicModel
 import cn.dairo.music.store.SettingStore
 import cn.dairo.music.util.ServerConfig
 
+/** 是否本地歌曲 */
+val MusicModel.isLocal: Boolean
+    get() = this.id < 0
+
 /** 显示的歌名 */
 val MusicModel.nameText: String
     get() = this.name ?: "未知歌曲"

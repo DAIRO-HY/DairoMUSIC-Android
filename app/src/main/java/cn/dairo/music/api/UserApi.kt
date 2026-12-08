@@ -59,8 +59,8 @@ object UserApi {
         return ApiHttp(ApiConst.USER_MODIFY_PWD, "POST", mapOf("oldPwd" to oldPwd, "pwd" to pwd))
     }
 
-    /** 注销账号 */
-    fun unregister(pwd: String): ApiHttp<EmptyModel> {
+    /** 注销账号,临时会员没有密码,不用传 */
+    fun unregister(pwd: String?): ApiHttp<EmptyModel> {
         return ApiHttp(ApiConst.USER_UNREGISTER, "POST", mapOf("pwd" to pwd))
     }
 

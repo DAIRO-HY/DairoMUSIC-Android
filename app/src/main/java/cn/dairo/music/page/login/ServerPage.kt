@@ -1,29 +1,27 @@
 package cn.dairo.music.page.login
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import cn.dairo.music.R
 import cn.dairo.music.components.ServerGithubLink
 import cn.dairo.music.components.relaunch
-import cn.dairo.music.extension.secondaryText
 import cn.dairo.music.page.accountlist.AccountListPage
+import cn.dairo.music.page.localmusic.LocalMusicPage
 import cn.dairo.music.store.SettingStore
 import cn.dairo.music.util.rememberStateObject
 import cn.dairo.ui.setting.LocalSettingNavigator
@@ -74,16 +72,14 @@ fun ServerPage(vm: LoginViewModel = LoginViewModel(domain = SettingStore.domainN
                     SettingButtonSingle("下一步", onClick = vm::onNextClick)
                 }
                 SettingCustomView {
-                    Text(
-                        "选择账号",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.secondaryText,
-                        modifier = Modifier
-                            .padding(horizontal = 16.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                            .clickable { relaunch { AccountListPage(embedInNavigationStack = true) } }
-                            .padding(4.dp),
-                    )
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        LinkText("选择账号") {
+                            relaunch { AccountListPage(embedInNavigationStack = true) }
+                        }
+                        LinkText("播放本地音乐") {
+                            navigator?.push { LocalMusicPage() }
+                        }
+                    }
                 }
             }
 

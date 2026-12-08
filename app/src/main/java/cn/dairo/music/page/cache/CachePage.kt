@@ -104,13 +104,15 @@ fun CachePage() {
             }
         }
     }
+    //点击按钮时弹框先关闭(变量变成null)再执行操作,要先保存下来
+    val clearingGroup = clearGroup
     AppAlert(
         isPresented = clearGroup != null,
         title = clearTitle(clearGroup),
         onDismiss = { clearGroup = null },
         buttons = listOf(
             AlertButton("清理", ButtonRole.DESTRUCTIVE) {
-                clearGroup?.let { vm.onClearClick(it.ifEmpty { null }) }
+                clearingGroup?.let { vm.onClearClick(it.ifEmpty { null }) }
             },
             AlertButton("取消", ButtonRole.CANCEL),
         ),

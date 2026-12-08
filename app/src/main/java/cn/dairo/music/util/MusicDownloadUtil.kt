@@ -7,6 +7,7 @@ import cn.dairo.music.api.model.MusicModel
 import cn.dairo.music.extension.downloadFiles
 import cn.dairo.music.extension.file
 import cn.dairo.music.extension.hasFile
+import cn.dairo.music.extension.isLocal
 import cn.dairo.music.extension.playableFiles
 import cn.dairo.music.extension.qualityText
 import cn.dairo.music.store.MusicStore
@@ -76,7 +77,7 @@ object MusicDownloadUtil {
 
     /** 一首歌的所有下载,包括还没有下载完成的 */
     fun downloads(musicId: Long): List<CacheInfo> {
-        if (musicId == 0L) {
+        if (musicId <= 0) {
             return emptyList()
         }
         val prefix = FileSdkUtil.musicKeyPrefix(musicId)
@@ -87,6 +88,10 @@ object MusicDownloadUtil {
     fun download(music: MusicModel, quality: DownloadQuality) {
         if (quality.vipOnly) {
             Toast.show(VIP_TIP)
+            return
+        }
+        if (music.isLocal || MusicStore.isUnavailable(music)) {
+            Toast.show("这首歌不能离线缓存")
             return
         }
         if (music.id != 0L && music.hasFile) {
@@ -111,7 +116,7 @@ object MusicDownloadUtil {
         Toast.show(if (FileSdkUtil.download(source)) "已加入离线缓存列表" else "添加离线缓存失败")
     }
 
-    /** 下载列表里的所有歌曲,每首歌选择不超过目标音质的最高音质文件,还没有入库或者还没有文件的歌曲跳过 */
+    /** 下载列表里的所有歌曲,每首歌选择不超过目标音质的最高音质文件,还没有入库、还没有文件、本地的、不公开的歌曲跳过 */
     fun downloadAll(musicList: List<MusicModel>, quality: DownloadQuality) {
         if (quality.vipOnly) {
             Toast.show(VIP_TIP)
@@ -119,7 +124,7 @@ object MusicDownloadUtil {
         }
         var count = 0
         for (music in musicList) {
-            if (music.id == 0L) {
+            if (music.id <= 0 || MusicStore.isUnavailable(music)) {
                 continue
             }
             val source = music.file(bitRate = quality.bitRate)?.let { FileSource.music(music, it) } ?: continue

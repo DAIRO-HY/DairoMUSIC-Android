@@ -35,7 +35,7 @@ import cn.dairo.music.components.relaunch
 import cn.dairo.music.extension.primaryText
 import cn.dairo.music.extension.secondaryText
 import cn.dairo.music.model.AccountInfo
-import cn.dairo.music.page.discover.DiscoverPage
+import cn.dairo.music.page.discover.HomePage
 import cn.dairo.music.page.login.LoginPage
 import cn.dairo.music.page.login.LoginViewModel
 import cn.dairo.music.page.login.ServerPage
@@ -162,6 +162,6 @@ private fun onSwitchAccount(account: AccountInfo) {
     }
     SettingStore.switchAccount(account) {
         Toast.show("登录成功")
-        relaunch { DiscoverPage() }
+        relaunch { HomePage() }
     }
 }

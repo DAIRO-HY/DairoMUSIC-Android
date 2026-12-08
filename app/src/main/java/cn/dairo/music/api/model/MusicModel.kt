@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class MusicModel(
 
-    /** 歌曲ID,采集平台的搜索结果为0 */
+    /** 歌曲ID,采集平台的搜索结果为0,本地歌曲为负数 */
     val id: Long,
 
     /** 歌名 */
@@ -40,6 +40,18 @@ data class MusicModel(
 
     /** 审核状态 0:待审核 1:通过 2:拒绝(曲库里搜索不到),只有信任会员获取歌曲详情时才有 */
     val auditState: Int? = null,
+
+    /** 是否自己上传的 */
+    val isMine: Boolean? = null,
+
+    /** 是否公开,false表示仅上传人自己可见 */
+    val isPublic: Boolean? = null,
+
+    /** 歌单里的歌曲被上传人改成了不公开,不能播放 */
+    val isUnavailable: Boolean? = null,
+
+    /** 本地歌曲的文件名,只有本地歌曲才有 */
+    val localFile: String? = null,
 )
 
 @Serializable

@@ -12,14 +12,18 @@ import cn.dairo.music.api.model.MusicFileModel
 import cn.dairo.music.api.model.MusicModel
 import cn.dairo.music.extension.artistText
 import cn.dairo.music.extension.file
+import cn.dairo.music.extension.isLocal
 import cn.dairo.music.extension.nameText
 import cn.dairo.music.extension.qualityText
 import cn.dairo.music.player.MusicFileResolver
 import cn.dairo.music.store.FavoriteStore
+import cn.dairo.music.store.LocalFavoriteState
+import cn.dairo.music.store.LocalMusicStore
 import cn.dairo.music.store.MusicStore
 import cn.dairo.music.store.SettingStore
 import cn.dairo.music.util.DownloadQuality
 import cn.dairo.music.util.FileSdkUtil
+import cn.dairo.music.util.LocalSyncUtil
 import cn.dairo.music.util.MusicDownloadUtil
 import cn.dairo.music.util.ObservableObject
 import cn.dairo.music.util.ServerConfig
@@ -41,7 +45,11 @@ class MusicInfoViewModel(music: MusicModel, favoriteId: Long?) : ObservableObjec
     }
 
     /** 歌曲信息 */
-    var music by mutableStateOf(music)
+    var music by mutableStateOf(MusicStore.withLatestState(music))
+
+    /** 是否可以同步到服务器:歌单里的本地歌曲,已经同步完的记录不存在了 */
+    val canSync: Boolean
+        get() = this.music.isLocal && this.favorite?.let { LocalMusicStore.favorite(this.music.id, it.id) } != null
 
     /** 歌曲所在的我的歌单,可以从这个歌单删除 */
     val favorite: FavoriteModel? = favoriteId?.let { FavoriteStore.byId(it) }
@@ -85,7 +93,7 @@ class MusicInfoViewModel(music: MusicModel, favoriteId: Long?) : ObservableObjec
 
     /** 信任会员获取歌曲详情:审核状态,纠错之后的歌名、歌手、专辑 */
     fun loadDetail() {
-        if (!this.isFriend || this.music.id == 0L) {
+        if (!this.isFriend || this.music.id <= 0) {
             return
         }
         val musicId = this.music.id
@@ -96,6 +104,35 @@ class MusicInfoViewModel(music: MusicModel, favoriteId: Long?) : ObservableObjec
             this.auditState = detail.auditState
             this.music = this.music.copy(name = detail.name, artist = detail.artist, album = detail.album)
         }
+    }
+
+    /** 修改自己上传的歌曲是否公开 */
+    fun onVisibilityClick(isPublic: Boolean) {
+        MusicApi.visibility(this.music.id, isPublic).send {
+            this.music = this.music.copy(isPublic = isPublic)
+            MusicStore.loadInBackground()
+            Toast.show(if (isPublic) "已公开" else "已改为仅自己可见")
+        }
+    }
+
+    /** 从服务器删除自己上传的歌曲 */
+    fun onDeleteUploadClick(success: () -> Unit) {
+        MusicApi.deleteUpload(this.music.id).send {
+            FavoriteStore.loadInBackground()
+            MusicStore.loadInBackground()
+            Toast.show("已删除")
+            success()
+        }
+    }
+
+    /** 同步已经在歌单里的本地歌曲 */
+    fun onSyncClick() {
+        val favorite = this.favorite ?: return
+        if (LocalMusicStore.favorite(this.music.id, favorite.id)?.state == LocalFavoriteState.UPLOADING) {
+            Toast.show("正在同步")
+            return
+        }
+        LocalSyncUtil.sync(this.music, favorite.id)
     }
 
     /** 修改审核状态 */

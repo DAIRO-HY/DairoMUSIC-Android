@@ -115,9 +115,9 @@ fun LoginPage(vm: LoginViewModel, isRoot: Boolean = true) {
     }
 }
 
-/** 登录页面底部的文字按钮 */
+/** 服务器页面、登录页面底部的文字按钮 */
 @Composable
-private fun LinkText(text: String, onClick: () -> Unit) {
+internal fun LinkText(text: String, onClick: () -> Unit) {
     Text(
         text,
         style = MaterialTheme.typography.bodyMedium,

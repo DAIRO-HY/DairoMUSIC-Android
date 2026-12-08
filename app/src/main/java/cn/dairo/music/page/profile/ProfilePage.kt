@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import cn.dairo.music.components.AlertButton
+import cn.dairo.music.components.AppAlert
 import cn.dairo.music.components.ButtonRole
 import cn.dairo.music.components.TextFieldAlert
 import cn.dairo.music.components.UserAvatar
@@ -41,7 +42,7 @@ import cn.dairo.ui.setting.SettingTextField
 fun ProfilePage() {
     val vm = rememberStateObject { ProfileViewModel() }
 
-    /** 显示注销账号的密码输入框 */
+    /** 显示注销账号的确认框 */
     var showUnregisterAlert by remember { mutableStateOf(false) }
 
     /** 系统图片选择器,不需要相册权限 */
@@ -82,8 +83,8 @@ fun ProfilePage() {
             SettingGroup {
                 SettingButtonSingle("保存昵称", onClick = vm::onSaveNickClick)
             }
-            if (vm.user?.isTemp == false) {
-                SettingGroup(footer = if (vm.user?.email == null) "注销之后歌单都会删除" else "注销之后歌单都会删除,邮箱可以重新注册") {
+            if (vm.user != null) {
+                SettingGroup(footer = "注销之后歌单和仅自己可见的歌曲都会删除" + (if (vm.user?.email == null) "" else ",邮箱可以重新注册")) {
                     SettingButtonSingle("注销账号") {
                         vm.unregisterPwd = ""
                         showUnregisterAlert = true
@@ -92,10 +93,23 @@ fun ProfilePage() {
             }
         }
     }
-    TextFieldAlert(
-        isPresented = showUnregisterAlert,
+
+    //临时会员没有密码
+    val isTemp = vm.user?.isTemp == true
+    AppAlert(
+        isPresented = showUnregisterAlert && isTemp,
         title = "注销账号",
-        message = "注销之后不能恢复,请输入密码确认",
+        message = vm.unregisterMessage,
+        onDismiss = { showUnregisterAlert = false },
+        buttons = listOf(
+            AlertButton("注销", ButtonRole.DESTRUCTIVE, vm::onUnregisterClick),
+            AlertButton("取消", ButtonRole.CANCEL),
+        ),
+    )
+    TextFieldAlert(
+        isPresented = showUnregisterAlert && !isTemp,
+        title = "注销账号",
+        message = vm.unregisterMessage,
         text = vm.unregisterPwd,
         onTextChange = { vm.unregisterPwd = it },
         placeholder = "请输入密码",

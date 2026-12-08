@@ -62,6 +62,16 @@ object MusicApi {
         return ApiHttp(ApiConst.MUSIC_COMPLAINT, "POST", mapOf("id" to id, "content" to content))
     }
 
+    /** 修改自己上传的歌曲是否公开 */
+    fun visibility(id: Long, isPublic: Boolean): ApiHttp<EmptyModel> {
+        return ApiHttp(ApiConst.MUSIC_UPLOAD_VISIBILITY, "POST", mapOf("id" to id, "isPublic" to isPublic))
+    }
+
+    /** 删除自己上传的歌曲 */
+    fun deleteUpload(id: Long): ApiHttp<EmptyModel> {
+        return ApiHttp(ApiConst.MUSIC_UPLOAD_DELETE, "POST", mapOf("id" to id))
+    }
+
     /** 投诉理由的选项 */
     fun complaintSamples(): ApiHttp<List<String>> {
         return ApiHttp(ApiConst.MUSIC_COMPLAINT_SAMPLES, "GET")

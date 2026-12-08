@@ -7,7 +7,7 @@ import androidx.compose.runtime.setValue
 import cn.dairo.music.api.CommonApi
 import cn.dairo.music.api.UserApi
 import cn.dairo.music.components.relaunch
-import cn.dairo.music.page.discover.DiscoverPage
+import cn.dairo.music.page.discover.HomePage
 import cn.dairo.music.page.login.LoginPage
 import cn.dairo.music.page.login.LoginViewModel
 import cn.dairo.music.page.mine.MinePage
@@ -137,7 +137,7 @@ class EmailCodeViewModel(val type: EmailCodeType, val domain: String) : Observab
                 UserApi.register(email, pwd, code)
             }, success = {
                 Toast.show("注册成功")
-                relaunch { DiscoverPage() }
+                relaunch { HomePage() }
             })
 
             EmailCodeType.RESET_PWD -> {
