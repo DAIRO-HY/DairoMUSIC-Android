@@ -12,6 +12,7 @@ import cn.dairo.music.store.SettingStore
 import cn.dairo.music.util.ObservableObject
 import cn.dairo.music.util.ServerConfig
 import cn.dairo.ui.root.Toast
+import java.text.NumberFormat
 
 class MineViewModel : ObservableObject() {
 
@@ -32,6 +33,17 @@ class MineViewModel : ObservableObject() {
                 return nick
             }
             return this.account?.name ?: ""
+        }
+
+    /** 名字下面的一行:服务器地址,有播放次数时加上"已播放1,234次" */
+    val subtitle: String
+        get() {
+            val domain = this.account?.domain ?: ""
+            val playCount = this.user?.playCount ?: 0
+            if (playCount <= 0) {
+                return domain
+            }
+            return domain + " · 已播放" + NumberFormat.getIntegerInstance().format(playCount) + "次"
         }
 
     /** 刷新会员信息,昵称和头像可能在其他设备上修改过 */

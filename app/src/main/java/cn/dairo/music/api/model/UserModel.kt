@@ -28,6 +28,9 @@ data class UserModel(
 
     /** VIP状态 */
     val vip: VipModel,
+
+    /** 播放次数,旧版服务器没有这个字段 */
+    val playCount: Long? = null,
 )
 
 @Serializable

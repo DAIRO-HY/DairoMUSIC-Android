@@ -313,7 +313,7 @@ private fun TopLogoView(vm: MineViewModel) {
                         Tag("临时会员", Color.secondaryText)
                     }
                 }
-                Text(vm.account?.domain ?: "", style = MaterialTheme.typography.bodySmall, color = Color.secondaryText, modifier = Modifier.padding(top = 2.dp))
+                Text(vm.subtitle, style = MaterialTheme.typography.bodySmall, color = Color.secondaryText, modifier = Modifier.padding(top = 2.dp))
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Color.secondaryText)
         }
