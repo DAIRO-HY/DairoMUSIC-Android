@@ -31,13 +31,13 @@ import androidx.compose.ui.unit.sp
 import cn.dairo.music.api.model.MusicModel
 import cn.dairo.music.extension.artistAlbumText
 import cn.dairo.music.extension.isLocal
-import cn.dairo.music.extension.maxBitRate
+import cn.dairo.music.extension.isLossless
+import cn.dairo.music.extension.maxQualityFile
 import cn.dairo.music.extension.nameText
 import cn.dairo.music.extension.primaryText
 import cn.dairo.music.extension.secondaryText
 import cn.dairo.music.extension.theme
 import cn.dairo.music.store.LocalMusicStore
-import cn.dairo.music.store.SettingStore
 import java.util.Locale
 
 /**
@@ -78,7 +78,7 @@ fun MusicItemView(music: MusicModel, isPlaying: Boolean, modifier: Modifier = Mo
                     MusicTag(stateText, Color.secondaryText)
                     Spacer(Modifier.width(4.dp))
                 }
-                if ((music.maxBitRate ?: 0) >= SettingStore.BIT_RATE_LOSSLESS) {
+                if (music.maxQualityFile?.isLossless == true) {
                     MusicTag("SQ", Color.theme)
                     Spacer(Modifier.width(4.dp))
                 }

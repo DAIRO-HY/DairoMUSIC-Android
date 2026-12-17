@@ -48,7 +48,7 @@ import cn.dairo.music.constants.EventName
 import cn.dairo.music.extension.artistText
 import cn.dairo.music.extension.isLocal
 import cn.dairo.music.extension.like
-import cn.dairo.music.extension.maxBitRate
+import cn.dairo.music.extension.maxQualityFile
 import cn.dairo.music.extension.nameText
 import cn.dairo.music.extension.primaryText
 import cn.dairo.music.extension.qualityText
@@ -227,8 +227,8 @@ fun MusicInfoPage(music: MusicModel, favoriteId: Long?, dismiss: () -> Unit) {
 
                 //本地歌曲没有音质信息
                 if (!current.isLocal) {
-                    SettingText("最高音质：" + MusicModel.qualityText(current.maxBitRate))
-                    SettingText("当前音质：" + MusicModel.qualityText(vm.displayFile?.bitRate) + (vm.displayTag?.let { "($it)" } ?: ""))
+                    SettingText("最高音质：" + MusicModel.qualityText(current.maxQualityFile))
+                    SettingText("当前音质：" + MusicModel.qualityText(vm.displayFile) + (vm.displayTag?.let { "($it)" } ?: ""))
                     SettingText("文件大小：" + (vm.displayFile?.size?.fileSize ?: "未知"))
                 }
                 SettingText("时长：" + (current.duration?.timeFormat ?: "未知"))

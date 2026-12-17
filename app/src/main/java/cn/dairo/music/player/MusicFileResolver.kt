@@ -6,6 +6,8 @@ import cn.dairo.music.api.model.MusicFileModel
 import cn.dairo.music.api.model.MusicModel
 import cn.dairo.music.extension.file
 import cn.dairo.music.extension.isLocal
+import cn.dairo.music.extension.qualityComparator
+import cn.dairo.music.extension.qualityRate
 import cn.dairo.music.extension.settingFile
 import cn.dairo.music.store.LocalMusicStore
 import cn.dairo.music.util.FileSdkUtil
@@ -55,8 +57,8 @@ object MusicFileResolver {
         val cached = best(music, finished) ?: return null
 
         //缓存的音质不低于设置的音质时直接播放缓存
-        val cachedRate = cached.file?.bitRate
-        if (cachedRate != null && cachedRate >= (music.settingFile?.bitRate ?: 0)) {
+        val cachedRate = cached.file?.qualityRate
+        if (cachedRate != null && cachedRate >= (music.settingFile?.qualityRate ?: 0)) {
             return cached
         }
         return if (anyQuality) cached else null
@@ -72,12 +74,12 @@ object MusicFileResolver {
         return Pair(file, if (local.isDownloaded) "已离线缓存" else "已缓存")
     }
 
-    /** 音质最好的文件,按比特率比较,文件信息里没有的(歌曲信息过期了)按文件大小比较 */
+    /** 音质最好的文件,按音质比较(无损最高),文件信息里没有的(歌曲信息过期了)按文件大小比较 */
     private fun best(music: MusicModel, list: List<CacheInfo>): LocalMusicFile? {
         val best = list.mapNotNull { info ->
             val path = info.path ?: return@mapNotNull null
             Triple(info, FileSdkUtil.musicFileId(info.key)?.let { music.file(id = it) }, path)
-        }.maxWithOrNull(compareBy<Triple<CacheInfo, MusicFileModel?, String>> { it.second?.bitRate ?: 0 }.thenBy { it.first.size ?: 0UL })
+        }.maxWithOrNull(compareBy<Triple<CacheInfo, MusicFileModel?, String>, MusicFileModel?>(nullsFirst(MusicFileModel.qualityComparator)) { it.second }.thenBy { it.first.size ?: 0UL })
             ?: return null
         return LocalMusicFile(File(best.third).toURI().toString(), best.second, best.first.mode == CacheMode.SAVE)
     }

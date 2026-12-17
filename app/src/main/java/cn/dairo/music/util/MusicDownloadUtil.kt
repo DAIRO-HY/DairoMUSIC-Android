@@ -9,6 +9,7 @@ import cn.dairo.music.extension.file
 import cn.dairo.music.extension.hasFile
 import cn.dairo.music.extension.isLocal
 import cn.dairo.music.extension.playableFiles
+import cn.dairo.music.extension.qualityRate
 import cn.dairo.music.extension.qualityText
 import cn.dairo.music.store.MusicStore
 import cn.dairo.music.store.SettingStore
@@ -62,7 +63,7 @@ object MusicDownloadUtil {
         val playable = music.playableFiles.map { it.id }.toSet()
         return files.map {
             val vipOnly = !playable.contains(it.id)
-            DownloadQuality(MusicModel.qualityText(it.bitRate) + (if (vipOnly) "(VIP)" else "") + "  " + it.size.fileSize, it.bitRate ?: 0, vipOnly)
+            DownloadQuality(MusicModel.qualityText(it) + (if (vipOnly) "(VIP)" else "") + "  " + it.size.fileSize, it.qualityRate, vipOnly)
         }
     }
 

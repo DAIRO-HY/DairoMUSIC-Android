@@ -457,7 +457,7 @@ class FileSource(
             if (url.isNullOrEmpty()) {
                 return null
             }
-            val displayName = "${music.nameText} - ${music.artistText} [${MusicModel.qualityText(file.bitRate)}].${file.format}"
+            val displayName = "${music.nameText} - ${music.artistText} [${MusicModel.qualityText(file)}].${file.format}"
             return FileSource(
                 url, Options(
                     group = FileSdkUtil.GROUP_MUSIC, namespace = SettingStore.serverId,

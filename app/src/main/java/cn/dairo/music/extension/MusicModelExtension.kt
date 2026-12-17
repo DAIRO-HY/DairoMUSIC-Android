@@ -39,9 +39,24 @@ fun MusicModel.isSameMusic(other: MusicModel): Boolean {
 val MusicModel.hasFile: Boolean
     get() = !this.files.isNullOrEmpty()
 
-/** 最高音质,还没有采集完成时为null */
-val MusicModel.maxBitRate: Int?
-    get() = this.files?.mapNotNull { it.bitRate }?.maxOrNull()
+/** 无损音质的文件格式,m4a可能是有损的AAC,不算无损 */
+private val LOSSLESS_FORMATS = setOf("flac", "wav", "ape")
+
+/** 是否无损文件,按格式判断;服务器的bitRate是文件的真实比特率,不能用来判断无损 */
+val MusicFileModel.isLossless: Boolean
+    get() = LOSSLESS_FORMATS.contains(this.format.lowercase())
+
+/** 比较音质时使用的值:无损文件取BIT_RATE_LOSSLESS,其他文件取比特率;和设置的目标音质比较 */
+val MusicFileModel.qualityRate: Int
+    get() = if (this.isLossless) SettingStore.BIT_RATE_LOSSLESS else (this.bitRate ?: 0)
+
+/** 按音质从低到高比较文件,同为无损时再按比特率比较 */
+val MusicFileModel.Companion.qualityComparator: Comparator<MusicFileModel>
+    get() = compareBy<MusicFileModel> { it.qualityRate }.thenBy { it.bitRate ?: 0 }
+
+/** 最高音质的文件,还没有采集完成时为null */
+val MusicModel.maxQualityFile: MusicFileModel?
+    get() = this.files?.maxWithOrNull(MusicFileModel.qualityComparator)
 
 /**
  * 可以在线播放、下载的文件,按音质从低到高排序
@@ -49,18 +64,18 @@ val MusicModel.maxBitRate: Int?
  */
 val MusicModel.playableFiles: List<MusicFileModel>
     get() {
-        val files = (this.files ?: emptyList()).filter { it.url != null }.sortedBy { it.bitRate ?: 0 }
+        val files = (this.files ?: emptyList()).filter { it.url != null }.sortedWith(MusicFileModel.qualityComparator)
         return if (ServerConfig.isVipLimited) files.take(1) else files
     }
 
 /** 下载选项里列出的文件:有播放地址的,和非VIP时只有VIP才能下载的(显示VIP标记),按音质从低到高排序 */
 val MusicModel.downloadFiles: List<MusicFileModel>
-    get() = (this.files ?: emptyList()).filter { it.url != null || it.vipOnly == true }.sortedBy { it.bitRate ?: 0 }
+    get() = (this.files ?: emptyList()).filter { it.url != null || it.vipOnly == true }.sortedWith(MusicFileModel.qualityComparator)
 
-/** 按目标音质选择歌曲文件:不超过目标音质的最高音质,所有文件都超过时选最低音质 */
+/** 按目标音质选择歌曲文件:不超过目标音质的最高音质,所有文件都超过时选最低音质;目标为BIT_RATE_LOSSLESS时可以选到无损文件 */
 fun MusicModel.file(bitRate: Int): MusicFileModel? {
     val files = this.playableFiles
-    return files.lastOrNull { (it.bitRate ?: 0) <= bitRate } ?: files.firstOrNull()
+    return files.lastOrNull { it.qualityRate <= bitRate } ?: files.firstOrNull()
 }
 
 /** 按设置的播放音质选择的歌曲文件 */
@@ -81,13 +96,17 @@ val MusicModel.listId: String
         return "${this.collect?.platform ?: ""}-${this.collect?.extra ?: ""}"
     }
 
-/** 获取音质的文字说明 */
-fun MusicModel.Companion.qualityText(bitRate: Int?): String {
-    if (bitRate == null || bitRate <= 0) {
+/** 获取文件音质的文字说明,无损按格式判断,其他按比特率 */
+fun MusicModel.Companion.qualityText(file: MusicFileModel?): String {
+    if (file == null) {
         return "未知"
     }
-    if (bitRate >= SettingStore.BIT_RATE_LOSSLESS) {
+    if (file.isLossless) {
         return "无损"
+    }
+    val bitRate = file.bitRate
+    if (bitRate == null || bitRate <= 0) {
+        return "未知"
     }
     if (bitRate >= 320) {
         return "超高品质(${bitRate}K)"

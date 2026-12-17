@@ -14,6 +14,7 @@ import cn.dairo.music.extension.artistText
 import cn.dairo.music.extension.file
 import cn.dairo.music.extension.isLocal
 import cn.dairo.music.extension.nameText
+import cn.dairo.music.extension.qualityComparator
 import cn.dairo.music.extension.qualityText
 import cn.dairo.music.player.MusicFileResolver
 import cn.dairo.music.store.FavoriteStore
@@ -179,7 +180,7 @@ class MusicInfoViewModel(music: MusicModel, favoriteId: Long?) : ObservableObjec
         val file = FileSdkUtil.musicFileId(info.key)?.let { this.music.file(id = it) }
         val size = (info.size?.toLong() ?: file?.size)?.fileSize ?: ""
         val state = if (info.state == DownloadState.FINISH) "" else "(离线缓存中)"
-        return MusicModel.qualityText(file?.bitRate) + "  " + size + state
+        return MusicModel.qualityText(file) + "  " + size + state
     }
 
     /** 更新"我喜欢"状态 */
@@ -227,7 +228,7 @@ class MusicInfoViewModel(music: MusicModel, favoriteId: Long?) : ObservableObjec
     val sendFile: Pair<CacheInfo, MusicFileModel?>?
         get() = this.downloads.filter { it.state == DownloadState.FINISH && it.path != null }.map { info ->
             Pair(info, FileSdkUtil.musicFileId(info.key)?.let { this.music.file(id = it) })
-        }.maxByOrNull { it.second?.bitRate ?: 0 }
+        }.maxWithOrNull(compareBy(nullsFirst(MusicFileModel.qualityComparator)) { it.second })
 
     /** 通过其他App发送下载的歌曲文件,VIP功能生效时只有VIP才能发送 */
     fun onSendFileClick() {
