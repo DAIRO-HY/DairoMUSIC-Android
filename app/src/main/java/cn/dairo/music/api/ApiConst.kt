@@ -23,7 +23,6 @@ object ApiConst {
     const val VIP_REDEEM = "/api/vip/redeem"
 
     const val MUSIC_SEARCH = "/api/music/search"
-    const val MUSIC_SEARCH_COLLECT = "/api/music/search_collect"
     const val MUSIC_DETAIL = "/api/music/detail"
     const val MUSIC_LRC = "/api/music/lrc"
     const val MUSIC_VIDEO = "/api/music/video"

@@ -8,14 +8,9 @@ import cn.dairo.music.api.model.VideoModel
 
 object MusicApi {
 
-    /** 从曲库搜索,最多30条 */
+    /** 搜索曲库和采集平台,混合在一起返回,采集平台的结果id为0;要等采集平台搜索完成才返回,最多10秒左右 */
     fun search(key: String): ApiHttp<List<MusicModel>> {
         return ApiHttp(ApiConst.MUSIC_SEARCH, "GET", mapOf("key" to key))
-    }
-
-    /** 从采集平台搜索,结果的id为0 */
-    fun searchCollect(key: String): ApiHttp<List<MusicModel>> {
-        return ApiHttp(ApiConst.MUSIC_SEARCH_COLLECT, "GET", mapOf("key" to key))
     }
 
     /** 歌曲详情 */

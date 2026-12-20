@@ -188,28 +188,24 @@ private fun LazyListScope.historyView(vm: SearchViewModel, onClick: (String) -> 
 @androidx.annotation.OptIn(UnstableApi::class)
 private fun LazyListScope.resultView(vm: SearchViewModel, onMusicClick: (List<MusicModel>, Int) -> Unit, onMoreClick: (MusicModel) -> Unit) {
     item {
-        SectionHeader("曲库")
+        SectionHeader("搜索结果")
     }
-    if (vm.musicList.isEmpty()) {
+    if (vm.isSearching) {
         item {
-            Text("曲库里没有找到", color = Color.secondaryText, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                Text("正在搜索…", color = Color.secondaryText, modifier = Modifier.padding(start = 12.dp))
+            }
+        }
+    } else if (vm.isLoaded && vm.musicList.isEmpty()) {
+        item {
+            Text("没有找到", color = Color.secondaryText, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
         }
     }
     musicRows(vm.musicList, onMusicClick, onMoreClick)
 
-    //服务器没有开启采集时返回空列表,有结果时才显示采集平台,没有开启采集的服务器上看不到采集相关的文字
-    if (vm.isCollectSearching) {
-        item {
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                Text("正在搜索更多结果", color = Color.secondaryText, modifier = Modifier.padding(start = 12.dp))
-            }
-        }
-    } else if (vm.collectList.isNotEmpty()) {
-        item {
-            SectionHeader("采集平台")
-        }
-        musicRows(vm.collectList, onMusicClick, onMoreClick)
+    //有采集平台的歌曲(id为0)时提示;服务器没有开启采集时没有这样的歌曲,看不到采集相关的文字
+    if (vm.musicList.any { it.id == 0L }) {
         item {
             Text(
                 "采集平台的歌曲加入歌单之后会自动保存到曲库",

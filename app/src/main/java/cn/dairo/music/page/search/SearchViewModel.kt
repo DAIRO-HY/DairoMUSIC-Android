@@ -11,6 +11,7 @@ import cn.dairo.music.constants.FavoriteId
 import cn.dairo.music.player.PlayerManager
 import cn.dairo.music.store.SettingStore
 import cn.dairo.music.util.ObservableObject
+import cn.dairo.ui.root.Toast
 import cn.dairo.ui.util.LocalObjectUtil
 
 @UnstableApi
@@ -28,14 +29,14 @@ class SearchViewModel : ObservableObject() {
     /** 搜索关键词 */
     var key by mutableStateOf("")
 
-    /** 曲库的搜索结果 */
+    /** 搜索结果,服务器把曲库和采集平台(id为0)的结果混合在一起返回 */
     var musicList by mutableStateOf(emptyList<MusicModel>())
 
-    /** 采集平台的搜索结果 */
-    var collectList by mutableStateOf(emptyList<MusicModel>())
+    /** 是否正在搜索,服务器要等采集平台搜索完成才返回,最多10秒左右 */
+    var isSearching by mutableStateOf(false)
 
-    /** 是否正在搜索采集平台 */
-    var isCollectSearching by mutableStateOf(false)
+    /** 是否已经拿到搜索结果,拿到空列表时才显示"没有找到" */
+    var isLoaded by mutableStateOf(false)
 
     /** 是否已经搜索过,没有搜索时显示搜索历史 */
     var isSearched by mutableStateOf(false)
@@ -43,34 +44,35 @@ class SearchViewModel : ObservableObject() {
     /** 搜索历史 */
     var history by mutableStateOf(emptyList<String>())
 
-    /** 上一次的请求,重新搜索时取消 */
-    private var requests = emptyList<ApiHttpBase>()
+    /** 上一次的请求,重新搜索时取消,取消之后晚返回的结果不会回调 */
+    private var request: ApiHttpBase? = null
 
     init {
         this.history = SettingStore.accountObjectName(KEY_HISTORY)?.let { LocalObjectUtil.read<List<String>>(it) } ?: emptyList()
     }
 
-    /** 搜索,曲库和采集平台同时搜索,曲库的结果先显示 */
+    /** 搜索,不显示遮罩层,等待期间可以返回、修改关键词重新搜索 */
     fun search() {
         val key = this.key.trim()
         if (key.isEmpty()) {
             return
         }
         this.addHistory(key)
-        this.requests.forEach { it.cancel() }
+        this.request?.cancel()
         this.isSearched = true
         this.musicList = emptyList()
-        this.collectList = emptyList()
-        this.isCollectSearching = true
-        val musicRequest = MusicApi.search(key).send {
-            this.musicList = it
-        }
-        val collectRequest = MusicApi.searchCollect(key).hide().fail { }.error { }.finish {
-            this.isCollectSearching = false
+        this.isLoaded = false
+        this.isSearching = true
+        this.request = MusicApi.search(key).hide().fail {
+            Toast.show(it.msg ?: "搜索失败")
+        }.error {
+            Toast.show(it)
+        }.finish {
+            this.isSearching = false
         }.send {
-            this.collectList = it
+            this.musicList = it
+            this.isLoaded = true
         }
-        this.requests = listOf(musicRequest, collectRequest)
     }
 
     /** 点击搜索历史 */
@@ -83,6 +85,9 @@ class SearchViewModel : ObservableObject() {
     fun onKeyChange(key: String) {
         this.key = key
         if (key.isEmpty()) {
+            this.request?.cancel()
+            this.request = null
+            this.isSearching = false
             this.isSearched = false
         }
     }
@@ -109,7 +114,7 @@ class SearchViewModel : ObservableObject() {
     }
 
     override fun onCleared() {
-        this.requests.forEach { it.cancel() }
+        this.request?.cancel()
         super.onCleared()
     }
 }
